@@ -16,9 +16,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.5'
           cache: true
 
       - name: Verify modules
@@ -37,7 +37,7 @@ jobs:
         run: go test -race ./...
 
       - name: Vulnerability check
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
       - name: Build
         run: go build -trimpath -o bin/xrpl-node-preflight ./cmd/xrpl-node-preflight

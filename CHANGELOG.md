@@ -9,12 +9,14 @@
 - `limits.nofile` now judges the soft file-descriptor limit of
   `xrpld.service` (`LimitNOFILESoft`). A high hard limit with a low soft limit,
   such as the systemd default of soft 1024 and hard 524288, no longer passes.
+- `TestUnreadableConfigCascades` is skipped instead of failing when the tests
+  run as root, which can read a mode 0200 file.
 
 ### Security
 
-- Built with Go 1.27.3. Go 1.27.1 carries standard library vulnerabilities
-  that are fixed in 1.27.2 and 1.27.3; govulncheck found none of them
-  reachable from this code.
+- Built with Go 1.27.5. Go 1.27.1 carries standard library vulnerabilities
+  that are fixed in 1.27.2 and 1.27.3, and Go 1.27.3 carries GO-2026-6859,
+  fixed in 1.27.4; govulncheck found none of them reachable from this code.
 
 ## [0.1.0]
 

@@ -1,6 +1,6 @@
 GO ?= go
 BINARY := bin/xrpl-node-preflight
-GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.8.0
+GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.10.0
 
 .PHONY: build fmt fmt-check vet test test-race vuln check
 
