@@ -673,6 +673,11 @@ func TestUnreadableConfigCascades(t *testing.T) {
 	if err := os.Chmod(path, 0o200); err != nil {
 		t.Fatalf("Chmod() error = %v", err)
 	}
+	// root, or a process with CAP_DAC_OVERRIDE, still reads a 0200 file.
+	if file, err := os.Open(path); err == nil {
+		file.Close()
+		t.Skip("file mode does not stop this process from reading the config")
+	}
 	report := run(newFakeProbe(), Options{Role: RoleValidator, ConfigPath: path})
 	assertStatus(t, report, "config.file", model.StatusFail)
 	assertStatus(t, report, "validator.config", model.StatusFail)
