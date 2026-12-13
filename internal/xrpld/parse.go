@@ -79,6 +79,11 @@ func Parse(data []byte) (ConfigFacts, error) {
 			continue
 		}
 
+		trimmed = stripTrailingComment(trimmed)
+		if trimmed == "" {
+			continue
+		}
+
 		switch section {
 		case "":
 			// Content before the first section header is not used.
@@ -145,6 +150,29 @@ func applyPortKey(settings *PortSettings, line string) {
 	case "protocol":
 		settings.Protocol = value
 	}
+}
+
+// stripTrailingComment removes a trailing "# comment" from a section line the
+// way xrpld does: everything from the first unescaped '#' is dropped and the
+// rest is trimmed, while "\#" stands for a literal '#'. Without this,
+// "ip = 127.0.0.1 # admin only" would be read as an address xrpld never uses.
+func stripTrailingComment(line string) string {
+	if !strings.Contains(line, "#") {
+		return line
+	}
+	var kept strings.Builder
+	for i := 0; i < len(line); i++ {
+		switch {
+		case line[i] == '\\' && i+1 < len(line) && line[i+1] == '#':
+			kept.WriteByte('#')
+			i++
+		case line[i] == '#':
+			return strings.TrimSpace(kept.String())
+		default:
+			kept.WriteByte(line[i])
+		}
+	}
+	return kept.String()
 }
 
 // normalizeLineEndings accepts DOS, UNIX and classic Mac line endings, as the

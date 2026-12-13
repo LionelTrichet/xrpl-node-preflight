@@ -166,6 +166,68 @@ path=/db
 	}
 }
 
+// xrpld drops a trailing "# comment" from every section line, so the facts
+// must not include it. A listener commented as admin-only must still be
+// recognized as loopback.
+func TestTrailingComments(t *testing.T) {
+	facts := parseString(t, `
+[server]
+port_admin   # admin listener
+
+[port_admin]
+port = 5005 # local
+ip = 127.0.0.1   # admin only
+protocol = http,ws # no TLS
+
+[node_size]
+huge # sized for 64 GB
+
+[node_db]
+type = NuDB # default backend
+path = /var/lib/xrpld/db/nu\#db # literal hash
+`)
+	if got := facts.ServerPortNames; len(got) != 1 || got[0] != "port_admin" {
+		t.Fatalf("ServerPortNames = %v, want only port_admin", got)
+	}
+	listeners := facts.Listeners()
+	if len(listeners) != 1 {
+		t.Fatalf("Listeners() = %v", listeners)
+	}
+	listener := listeners[0]
+	if listener.IP != "127.0.0.1" || listener.Port != "5005" {
+		t.Errorf("listener = %q:%q, want 127.0.0.1:5005", listener.IP, listener.Port)
+	}
+	if !listener.HasProtocol("http") || !listener.HasProtocol("ws") {
+		t.Errorf("protocols = %v, want http and ws", listener.Protocols)
+	}
+	if facts.NodeSize != "huge" {
+		t.Errorf("NodeSize = %q, want huge", facts.NodeSize)
+	}
+	if facts.NodeDBType != "NuDB" || facts.NodeDBPath != "/var/lib/xrpld/db/nu#db" {
+		t.Errorf("NodeDB = %q %q", facts.NodeDBType, facts.NodeDBPath)
+	}
+}
+
+func TestStripTrailingComment(t *testing.T) {
+	tests := map[string]string{
+		"value":           "value",
+		"value # comment": "value",
+		"value#comment":   "value",
+		`a\#b`:            "a#b",
+		`a\#b # c`:        "a#b",
+		`a\#b\#c#d`:       "a#b#c",
+		"value #":         "value",
+		`trailing \`:      `trailing \`,
+		"#only comment":   "",
+		"key = v # x # y": "key = v",
+	}
+	for input, want := range tests {
+		if got := stripTrailingComment(input); got != want {
+			t.Errorf("stripTrailingComment(%q) = %q, want %q", input, got, want)
+		}
+	}
+}
+
 func TestMalformedSectionHeader(t *testing.T) {
 	if _, err := ReadFile(filepath.Join("testdata", "malformed.cfg")); err == nil {
 		t.Fatal("ReadFile() error = nil, want a malformed section error")

@@ -9,6 +9,10 @@
 - `limits.nofile` now judges the soft file-descriptor limit of
   `xrpld.service` (`LimitNOFILESoft`). A high hard limit with a low soft limit,
   such as the systemd default of soft 1024 and hard 524288, no longer passes.
+- A trailing `# comment` on a configuration line is dropped the way `xrpld`
+  drops it, and `\#` is read as a literal `#`. Before, `ip = 127.0.0.1 # admin`
+  kept the comment in the address, so an admin-only listener was not
+  recognized as loopback, and `huge # comment` was not a known `node_size`.
 - `TestUnreadableConfigCascades` is skipped instead of failing when the tests
   run as root, which can read a mode 0200 file.
 
