@@ -13,6 +13,9 @@
   drops it, and `\#` is read as a literal `#`. Before, `ip = 127.0.0.1 # admin`
   kept the comment in the address, so an admin-only listener was not
   recognized as loopback, and `huge # comment` was not a known `node_size`.
+- A numeric `node_size` is accepted the way `xrpld` accepts it: an unsigned
+  integer, optionally with a leading `+`, clamped to 4, so `4` is judged as
+  `huge` and `3` as `large`. Before, any number failed as an invalid value.
 - `TestUnreadableConfigCascades` is skipped instead of failing when the tests
   run as root, which can read a mode 0200 file.
 

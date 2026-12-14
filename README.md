@@ -182,7 +182,7 @@ The file must be a regular file of at most 1 MiB and valid UTF-8; DOS, UNIX and 
 
 **The configuration reader extracts only the fields needed by implemented checks and applies `[server]` defaults when evaluating active listeners. It is not a complete parser or validator for every xrpld configuration option.**
 
-`node_size` may be omitted, in which case `xrpld` selects one. For the production profile `huge` passes and everything else warns; `large` in particular is discouraged by current capacity guidance. NodeDB must declare `type` and `path`: NuDB passes and RocksDB warns as a legacy backend.
+`node_size` may be omitted, in which case `xrpld` selects one. Like `xrpld`, a number is also accepted and clamped to 4: `0` is `tiny` and `4` or more is `huge`. For the production profile `huge` passes and everything else warns; `large` in particular is discouraged by current capacity guidance. NodeDB must declare `type` and `path`: NuDB passes and RocksDB warns as a legacy backend.
 
 **XRPL Node Preflight does not require a fixed peer port. Port 2459 is the current IANA-assigned XRP Ledger peer port, while older deployments may use 51235 and operators may configure another valid port.** Exactly one active listener may serve the peer protocol; none warns and more than one fails.
 

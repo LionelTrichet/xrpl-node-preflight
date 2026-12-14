@@ -50,6 +50,10 @@ func nodeSizeCheck(config configState, level string, memoryTotal uint64, memoryE
 	switch normalized {
 	case "tiny", "small", "medium", "large", "huge":
 	default:
+		if name, ok := numericNodeSize(value); ok {
+			normalized = name
+			break
+		}
 		return check("config.node_size", model.StatusFail,
 			fmt.Sprintf("node_size %s is not a valid value", quotePath(value)),
 			sanitize(value), "tiny, small, medium, large or huge")
@@ -83,6 +87,29 @@ func nodeSizeCheck(config configState, level string, memoryTotal uint64, memoryE
 			fmt.Sprintf("node_size %s is below the production recommendation", normalized),
 			normalized, "huge")
 	}
+}
+
+// numericNodeSize maps a numeric node_size to its name. xrpld accepts an
+// unsigned integer in place of a name and clamps it to 4, so 0 is tiny and
+// 4 or more is huge. A value outside the unsigned 64-bit range makes xrpld
+// refuse the configuration and is not accepted here either. Like xrpld's
+// lexical cast, one leading '+' is allowed and a '-' is not.
+func numericNodeSize(value string) (string, bool) {
+	value = strings.TrimPrefix(value, "+")
+	if value == "" {
+		return "", false
+	}
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return "", false
+		}
+	}
+	size, err := strconv.ParseUint(value, 10, 64)
+	if err != nil {
+		return "", false
+	}
+	names := [...]string{"tiny", "small", "medium", "large", "huge"}
+	return names[min(size, uint64(len(names)-1))], true
 }
 
 func nodeDBCheck(config configState) model.Check {
