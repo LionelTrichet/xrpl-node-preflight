@@ -200,11 +200,36 @@ path = /var/lib/xrpld/db/nu\#db # literal hash
 	if !listener.HasProtocol("http") || !listener.HasProtocol("ws") {
 		t.Errorf("protocols = %v, want http and ws", listener.Protocols)
 	}
-	if facts.NodeSize != "huge" {
-		t.Errorf("NodeSize = %q, want huge", facts.NodeSize)
+	// [node_size] is the exception: xrpld reads it from the raw lines, so the
+	// comment stays part of the value.
+	if facts.NodeSize != "huge # sized for 64 GB" {
+		t.Errorf("NodeSize = %q, want the line as written", facts.NodeSize)
 	}
 	if facts.NodeDBType != "NuDB" || facts.NodeDBPath != "/var/lib/xrpld/db/nu#db" {
 		t.Errorf("NodeDB = %q %q", facts.NodeDBType, facts.NodeDBPath)
+	}
+}
+
+func TestNodeSizeLines(t *testing.T) {
+	tests := []struct {
+		name  string
+		text  string
+		lines int
+		value string
+	}{
+		{"absent", "[node_db]\ntype=NuDB\n", 0, ""},
+		{"empty section", "[node_size]\n# huge\n", 0, ""},
+		{"one value", "[node_size]\n  huge  \n", 1, "huge"},
+		{"two values", "[node_size]\nhuge\nlarge\n", 2, "huge"},
+		{"repeated header", "[node_size]\nhuge\n[node_db]\ntype=NuDB\n[node_size]\nlarge\n", 2, "huge"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			facts := parseString(t, test.text)
+			if facts.NodeSizeLines != test.lines || facts.NodeSize != test.value {
+				t.Errorf("node_size = %q in %d lines, want %q in %d", facts.NodeSize, facts.NodeSizeLines, test.value, test.lines)
+			}
+		})
 	}
 }
 

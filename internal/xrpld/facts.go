@@ -16,7 +16,10 @@ type PortSettings struct {
 // Credentials appear only as booleans: no token or seed text is stored here,
 // in errors or in reports.
 type ConfigFacts struct {
-	NodeSize string
+	// NodeSize is the first [node_size] line as written, and NodeSizeLines
+	// counts the lines in that section; xrpld accepts exactly one.
+	NodeSize      string
+	NodeSizeLines int
 
 	NodeDBType string
 	NodeDBPath string

@@ -486,6 +486,9 @@ func TestNodeSizeChecks(t *testing.T) {
 		{"plus sign alone", LevelProduction, "+", 64 * gibibyte, model.StatusFail},
 		{"two plus signs", LevelProduction, "++4", 64 * gibibyte, model.StatusFail},
 		{"beyond 64 bits", LevelProduction, "18446744073709551616", 64 * gibibyte, model.StatusFail},
+		// xrpld reads [node_size] without stripping comments and needs one line.
+		{"trailing comment", LevelProduction, "huge # big box", 64 * gibibyte, model.StatusFail},
+		{"two values", LevelProduction, "huge\nlarge", 64 * gibibyte, model.StatusFail},
 		{"minimum small", LevelMinimum, "small", 16 * gibibyte, model.StatusPass},
 		{"minimum large", LevelMinimum, "large", 16 * gibibyte, model.StatusWarn},
 		{"minimum huge with 32 GiB", LevelMinimum, "huge", 32 * gibibyte, model.StatusPass},

@@ -40,6 +40,13 @@ func nodeSizeCheck(config configState, level string, memoryTotal uint64, memoryE
 		return skipped("config.node_size", configSkipReason(config))
 	}
 
+	// xrpld refuses to start when [node_size] holds more than one value.
+	if lines := config.facts.NodeSizeLines; lines > 1 {
+		return check("config.node_size", model.StatusFail,
+			fmt.Sprintf("[node_size] has %d values; xrpld requires exactly one", lines),
+			strconv.Itoa(lines), "exactly one value")
+	}
+
 	value := strings.TrimSpace(config.facts.NodeSize)
 	if value == "" {
 		return check("config.node_size", model.StatusPass,
@@ -54,9 +61,14 @@ func nodeSizeCheck(config configState, level string, memoryTotal uint64, memoryE
 			normalized = name
 			break
 		}
+		reason := fmt.Sprintf("node_size %s is not a valid value", quotePath(value))
+		if strings.Contains(value, "#") {
+			// Unlike other sections, xrpld does not strip a trailing
+			// comment from [node_size].
+			reason += "; xrpld does not allow a trailing comment in [node_size]"
+		}
 		return check("config.node_size", model.StatusFail,
-			fmt.Sprintf("node_size %s is not a valid value", quotePath(value)),
-			sanitize(value), "tiny, small, medium, large or huge")
+			reason, sanitize(value), "tiny, small, medium, large or huge")
 	}
 
 	if level == LevelMinimum {

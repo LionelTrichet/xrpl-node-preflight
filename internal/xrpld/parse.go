@@ -79,6 +79,17 @@ func Parse(data []byte) (ConfigFacts, error) {
 			continue
 		}
 
+		// xrpld reads [node_size] from the raw file lines, before the
+		// trailing-comment handling that every other section gets, and
+		// refuses to start when the section holds more than one value.
+		if section == "node_size" {
+			facts.NodeSizeLines++
+			if facts.NodeSize == "" {
+				facts.NodeSize = trimmed
+			}
+			continue
+		}
+
 		trimmed = stripTrailingComment(trimmed)
 		if trimmed == "" {
 			continue
@@ -89,10 +100,6 @@ func Parse(data []byte) (ConfigFacts, error) {
 			// Content before the first section header is not used.
 		case "server":
 			parseServerLine(&facts, trimmed)
-		case "node_size":
-			if facts.NodeSize == "" {
-				facts.NodeSize = trimmed
-			}
 		case "node_db":
 			parseNodeDBLine(&facts, trimmed)
 		case "validator_token":
@@ -153,9 +160,11 @@ func applyPortKey(settings *PortSettings, line string) {
 }
 
 // stripTrailingComment removes a trailing "# comment" from a section line the
-// way xrpld does: everything from the first unescaped '#' is dropped and the
-// rest is trimmed, while "\#" stands for a literal '#'. Without this,
-// "ip = 127.0.0.1 # admin only" would be read as an address xrpld never uses.
+// way xrpld's Section::append does: everything from the first unescaped '#'
+// is dropped and the rest is trimmed, while "\#" stands for a literal '#'.
+// Without this, "ip = 127.0.0.1 # admin only" would be read as an address
+// xrpld never uses. xrpld reads [node_size] from the raw lines instead, so
+// Parse does not apply this to that section.
 func stripTrailingComment(line string) string {
 	if !strings.Contains(line, "#") {
 		return line
