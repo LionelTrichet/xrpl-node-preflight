@@ -37,6 +37,12 @@ func validatorCredentialsCheck(config configState) model.Check {
 
 	facts := config.facts
 	switch {
+	// xrpld refuses to start when both sections exist, even when one of
+	// them holds no value, such as a header above a commented-out seed.
+	case facts.ValidatorTokenSection && facts.ValidationSeedSection:
+		return check("validator.credentials", model.StatusFail,
+			"both [validator_token] and [validation_seed] are present; xrpld refuses to start",
+			"validator_token and validation_seed", "validator_token only")
 	case facts.ValidatorTokenPresent:
 		return check("validator.credentials", model.StatusPass,
 			"validator token present", "validator_token", "validator_token")

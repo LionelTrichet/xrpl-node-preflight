@@ -318,6 +318,16 @@ func TestCredentialsAreOnlyBooleans(t *testing.T) {
 	}
 }
 
+func TestCredentialSectionHeaders(t *testing.T) {
+	facts := parseString(t, "[validator_token]\n# none yet\n[VALIDATION_SEED]\n")
+	if !facts.ValidatorTokenSection || !facts.ValidationSeedSection {
+		t.Errorf("section flags = %v %v, want both headers recorded", facts.ValidatorTokenSection, facts.ValidationSeedSection)
+	}
+	if facts.ValidatorTokenPresent || facts.ValidationSeedPresent {
+		t.Errorf("present = %v %v, want no values", facts.ValidatorTokenPresent, facts.ValidationSeedPresent)
+	}
+}
+
 func TestPortSectionsKeepOnlyListenerSettings(t *testing.T) {
 	facts := parseString(t, `[server]
 port_rpc

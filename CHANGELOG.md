@@ -20,6 +20,10 @@
 - A numeric `node_size` is accepted the way `xrpld` accepts it: an unsigned
   integer, optionally with a leading `+`, clamped to 4, so `4` is judged as
   `huge` and `3` as `large`. Before, any number failed as an invalid value.
+- `validator.credentials` fails when both `[validator_token]` and
+  `[validation_seed]` exist, even if one of them only has a header above a
+  commented-out value. `xrpld` logs "Cannot specify both" and does not start;
+  the check used to pass on the token.
 - `TestUnreadableConfigCascades` is skipped instead of failing when the tests
   run as root, which can read a mode 0200 file.
 

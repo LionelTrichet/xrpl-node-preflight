@@ -73,8 +73,13 @@ func Parse(data []byte) (ConfigFacts, error) {
 				return ConfigFacts{}, fmt.Errorf("malformed section header on a configuration line")
 			}
 			section = strings.ToLower(match[1])
-			if section == "port_grpc" {
+			switch section {
+			case "port_grpc":
 				facts.GRPCPresent = true
+			case "validator_token":
+				facts.ValidatorTokenSection = true
+			case "validation_seed":
+				facts.ValidationSeedSection = true
 			}
 			continue
 		}

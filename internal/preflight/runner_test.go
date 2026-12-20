@@ -605,8 +605,15 @@ func TestValidatorCredentials(t *testing.T) {
 		{
 			"both",
 			base + "[validator_token]\nSUPER_SECRET_VALIDATOR_TOKEN_12345\n\n[validation_seed]\nSUPER_SECRET_VALIDATION_SEED_67890\n",
-			model.StatusPass, model.StatusWarn,
+			model.StatusFail, model.StatusWarn,
 		},
+		{
+			// xrpld counts a section as present from its header alone.
+			"token and empty seed header",
+			base + "[validator_token]\nSUPER_SECRET_VALIDATOR_TOKEN_12345\n\n[validation_seed]\n# commented out\n",
+			model.StatusFail, model.StatusPass,
+		},
+		{"empty token header", base + "[validator_token]\n", model.StatusFail, model.StatusPass},
 		{"neither", base, model.StatusFail, model.StatusPass},
 	}
 

@@ -188,7 +188,7 @@ The file must be a regular file of at most 1 MiB and valid UTF-8; DOS, UNIX and 
 
 ## Validator Checks
 
-**A validator token is the recommended modern validator credential. A legacy `validation_seed` is recognized as capable of configuring validation but produces a warning because the validator-token workflow is preferred.**
+**A validator token is the recommended modern validator credential. A legacy `validation_seed` is recognized as capable of configuring validation but produces a warning because the validator-token workflow is preferred.** Both sections at once fail, even when one holds only a header: `xrpld` refuses to start with both.
 
 **Validator token and validation-seed values are never copied into reports or the parsed configuration model. The tool records only whether those credential sections contain a value.**
 

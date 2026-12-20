@@ -35,4 +35,9 @@ type ConfigFacts struct {
 
 	ValidatorTokenPresent bool
 	ValidationSeedPresent bool
+
+	// The section flags record a header even without a value: xrpld treats
+	// a section as configured as soon as its header exists.
+	ValidatorTokenSection bool
+	ValidationSeedSection bool
 }
