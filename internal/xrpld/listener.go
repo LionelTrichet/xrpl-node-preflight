@@ -1,10 +1,13 @@
 package xrpld
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Listener is one active universal port with its effective settings, after
-// the [server] defaults have been applied and port-specific values have
-// overridden them.
+// the [server] defaults have been applied: port-specific ip and port values
+// override them, and port-specific protocols are added to them.
 type Listener struct {
 	Name      string
 	IP        string
@@ -47,7 +50,7 @@ func (l Listener) HasProtocol(token string) bool {
 	return false
 }
 
-// ProtocolTokens splits a protocol setting into lowercase tokens.
+// ProtocolTokens splits a protocol setting into distinct lowercase tokens.
 func ProtocolTokens(value string) []string {
 	if strings.TrimSpace(value) == "" {
 		return nil
@@ -56,14 +59,17 @@ func ProtocolTokens(value string) []string {
 	tokens := make([]string, 0, len(parts))
 	for _, part := range parts {
 		token := strings.ToLower(strings.TrimSpace(part))
-		if token != "" {
+		if token != "" && !slices.Contains(tokens, token) {
 			tokens = append(tokens, token)
 		}
 	}
 	return tokens
 }
 
-// effective applies port-specific overrides on top of the server defaults.
+// effective applies the settings of a port section on top of the server
+// defaults. An ip or port replaces the default. A protocol does not: xrpld
+// inserts the protocols of the port section into a set that already holds
+// the [server] ones, so the listener serves both.
 func effective(defaults, override PortSettings) PortSettings {
 	settings := defaults
 	if override.IP != "" {
@@ -73,7 +79,7 @@ func effective(defaults, override PortSettings) PortSettings {
 		settings.Port = override.Port
 	}
 	if override.Protocol != "" {
-		settings.Protocol = override.Protocol
+		settings.Protocol = defaults.Protocol + "," + override.Protocol
 	}
 	return settings
 }

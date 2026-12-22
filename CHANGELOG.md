@@ -24,6 +24,10 @@
   `[validation_seed]` exist, even if one of them only has a header above a
   commented-out value. `xrpld` logs "Cannot specify both" and does not start;
   the check used to pass on the token.
+- A `protocol` in a port section is added to the `[server]` default instead of
+  replacing it, as in `xrpld`. With `protocol = http` in `[server]`, a public
+  `protocol = peer` port also serves the API; `validator.api_bind` used to
+  pass on it, and `config.peer_port` missed an inherited second peer listener.
 - `TestUnreadableConfigCascades` is skipped instead of failing when the tests
   run as root, which can read a mode 0200 file.
 

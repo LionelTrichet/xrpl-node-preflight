@@ -560,6 +560,12 @@ func TestPeerPortChecks(t *testing.T) {
 			model.StatusFail,
 			"xrpld supports one",
 		},
+		{
+			"peer inherited by every listener",
+			base + "[server]\nport_peer\nport_rpc\nprotocol=peer\n\n[port_peer]\nport=2459\n\n[port_rpc]\nport=5005\nprotocol=http\n",
+			model.StatusFail,
+			"xrpld supports one",
+		},
 	}
 
 	for _, test := range tests {
@@ -722,6 +728,7 @@ func TestValidatorAPIBind(t *testing.T) {
 		{"invalid ip", base + "[server]\nport_ws\n\n[port_ws]\nip=not-an-ip\nport=6006\nprotocol=ws\n", model.StatusWarn},
 		{"inherited loopback", base + "[server]\nport_ws\nip=127.0.0.1\n\n[port_ws]\nport=6006\nprotocol=ws\n", model.StatusPass},
 		{"inherited wildcard", base + "[server]\nport_ws\nip=0.0.0.0\n\n[port_ws]\nport=6006\nprotocol=ws\n", model.StatusWarn},
+		{"inherited protocol on a peer port", base + "[server]\nport_peer\nprotocol=http\n\n[port_peer]\nip=0.0.0.0\nport=2459\nprotocol=peer\n", model.StatusWarn},
 		{"peer only is ignored", base + "[server]\nport_peer\n\n[port_peer]\nip=0.0.0.0\nport=2459\nprotocol=peer\n", model.StatusPass},
 		{"no listeners", base, model.StatusPass},
 	}

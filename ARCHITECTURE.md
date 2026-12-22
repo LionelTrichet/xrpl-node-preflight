@@ -72,7 +72,7 @@ The file must be a regular file within 1 MiB, valid UTF-8, with line endings nor
 
 ## Server Defaults and Effective Listeners
 
-`[server]` is a mixed section: a line with `=` is a default, a bare line names an active listener. The effective settings of a listener are the server defaults overridden by its own section, which is how `xrpld` reads them. `[port_grpc]` is separate: it neither appears in `[server]` nor declares a protocol.
+`[server]` is a mixed section: a line with `=` is a default, a bare line names an active listener. In the effective settings of a listener, `ip` and `port` from its own section replace the server defaults, while its `protocol` values are added to the default ones, which is how `xrpld` reads them. `[port_grpc]` is separate: it neither appears in `[server]` nor declares a protocol.
 
 ## Validator Checks
 

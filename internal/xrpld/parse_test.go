@@ -79,7 +79,9 @@ func TestEffectiveListenerInheritsServerDefaults(t *testing.T) {
 	}
 }
 
-func TestPortOverridesEveryServerDefault(t *testing.T) {
+// ip and port replace the [server] default, while protocols accumulate: xrpld
+// inserts them into a copy of the default set.
+func TestPortSectionAgainstServerDefaults(t *testing.T) {
 	facts := parseString(t, `[server]
 port_public
 ip = 0.0.0.0
@@ -89,15 +91,15 @@ protocol = http
 [port_public]
 ip = 127.0.0.1
 port = 5005
-protocol = ws
+protocol = ws, HTTP
 `)
 
 	listener := facts.Listeners()[0]
 	if listener.IP != "127.0.0.1" || listener.Port != "5005" || !listener.HasProtocol("ws") {
 		t.Fatalf("listener = %+v, want the port section to win", listener)
 	}
-	if listener.HasProtocol("http") {
-		t.Error("protocol http survived the override")
+	if got := strings.Join(listener.Protocols, ","); got != "http,ws" {
+		t.Errorf("protocols = %q, want the inherited http and the added ws, once each", got)
 	}
 }
 
