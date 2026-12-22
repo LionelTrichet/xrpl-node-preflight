@@ -722,6 +722,8 @@ func TestValidatorAPIBind(t *testing.T) {
 		{"loopback ipv6", base + "[server]\nport_ws\n\n[port_ws]\nip=::1\nport=6006\nprotocol=ws\n", model.StatusPass},
 		{"wildcard ipv4", base + "[server]\nport_ws\n\n[port_ws]\nip=0.0.0.0\nport=6006\nprotocol=wss\n", model.StatusWarn},
 		{"wildcard ipv6", base + "[server]\nport_ws\n\n[port_ws]\nip=::\nport=6006\nprotocol=wss\n", model.StatusWarn},
+		{"wildcard ws2", base + "[server]\nport_ws\n\n[port_ws]\nip=0.0.0.0\nport=6006\nprotocol=ws2\n", model.StatusWarn},
+		{"wildcard wss2", base + "[server]\nport_ws\n\n[port_ws]\nip=0.0.0.0\nport=6006\nprotocol=wss2\n", model.StatusWarn},
 		{"private address", base + "[server]\nport_ws\n\n[port_ws]\nip=10.0.0.5\nport=6006\nprotocol=ws\n", model.StatusWarn},
 		{"public address", base + "[server]\nport_ws\n\n[port_ws]\nip=203.0.113.7\nport=6006\nprotocol=https\n", model.StatusWarn},
 		{"missing ip", base + "[server]\nport_ws\n\n[port_ws]\nport=6006\nprotocol=ws\n", model.StatusWarn},

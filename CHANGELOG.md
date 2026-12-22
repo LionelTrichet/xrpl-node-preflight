@@ -28,6 +28,8 @@
   replacing it, as in `xrpld`. With `protocol = http` in `[server]`, a public
   `protocol = peer` port also serves the API; `validator.api_bind` used to
   pass on it, and `config.peer_port` missed an inherited second peer listener.
+- `validator.api_bind` also reviews listeners that serve `ws2` or `wss2`, which
+  `xrpld` treats as WebSocket protocols. They used to be ignored.
 - `TestUnreadableConfigCascades` is skipped instead of failing when the tests
   run as root, which can read a mode 0200 file.
 

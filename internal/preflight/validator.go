@@ -170,7 +170,7 @@ func validatorAPIBindCheck(config configState) model.Check {
 }
 
 func isAPIListener(listener xrpld.Listener) bool {
-	for _, protocol := range []string{"http", "https", "ws", "wss"} {
+	for _, protocol := range []string{"http", "https", "ws", "wss", "ws2", "wss2"} {
 		if listener.HasProtocol(protocol) {
 			return true
 		}
