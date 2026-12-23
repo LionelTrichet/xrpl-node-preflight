@@ -185,9 +185,12 @@ func TestHostChecks(t *testing.T) {
 		{"cpu error", LevelProduction, func(p *fakeProbe) { p.cpuErr = errors.New("no") }, "host.cpu", model.StatusWarn},
 
 		{"production 64 GiB", LevelProduction, func(p *fakeProbe) { p.memory = 64 * gibibyte }, "host.memory", model.StatusPass},
-		{"production just below", LevelProduction, func(p *fakeProbe) { p.memory = 64*gibibyte - 1 }, "host.memory", model.StatusFail},
+		// Part of the installed memory is reserved and missing from MemTotal.
+		{"production 64 GiB as MemTotal", LevelProduction, func(p *fakeProbe) { p.memory = 62 * gibibyte }, "host.memory", model.StatusPass},
+		{"production below", LevelProduction, func(p *fakeProbe) { p.memory = 60 * gibibyte }, "host.memory", model.StatusFail},
 		{"minimum 16 GiB", LevelMinimum, func(p *fakeProbe) { p.memory = 16 * gibibyte }, "host.memory", model.StatusPass},
-		{"minimum just below", LevelMinimum, func(p *fakeProbe) { p.memory = 16*gibibyte - 1 }, "host.memory", model.StatusFail},
+		{"minimum 16 GiB as MemTotal", LevelMinimum, func(p *fakeProbe) { p.memory = 15*gibibyte + gibibyte/2 }, "host.memory", model.StatusPass},
+		{"minimum below", LevelMinimum, func(p *fakeProbe) { p.memory = 15 * gibibyte }, "host.memory", model.StatusFail},
 		{"memory error", LevelProduction, func(p *fakeProbe) { p.memoryErr = errors.New("no") }, "host.memory", model.StatusWarn},
 	}
 
@@ -480,7 +483,7 @@ func TestNodeSizeChecks(t *testing.T) {
 		{"numeric above huge", LevelProduction, "10", 64 * gibibyte, model.StatusPass},
 		{"numeric large", LevelProduction, "3", 64 * gibibyte, model.StatusWarn},
 		{"numeric tiny", LevelProduction, "0", 64 * gibibyte, model.StatusWarn},
-		{"numeric minimum huge below 32 GiB", LevelMinimum, "4", 31 * gibibyte, model.StatusWarn},
+		{"numeric minimum huge below 32 GiB", LevelMinimum, "4", 30 * gibibyte, model.StatusWarn},
 		{"negative", LevelProduction, "-1", 64 * gibibyte, model.StatusFail},
 		{"plus sign", LevelProduction, "+4", 64 * gibibyte, model.StatusPass},
 		{"plus sign alone", LevelProduction, "+", 64 * gibibyte, model.StatusFail},
@@ -492,7 +495,8 @@ func TestNodeSizeChecks(t *testing.T) {
 		{"minimum small", LevelMinimum, "small", 16 * gibibyte, model.StatusPass},
 		{"minimum large", LevelMinimum, "large", 16 * gibibyte, model.StatusWarn},
 		{"minimum huge with 32 GiB", LevelMinimum, "huge", 32 * gibibyte, model.StatusPass},
-		{"minimum huge below 32 GiB", LevelMinimum, "huge", 31 * gibibyte, model.StatusWarn},
+		{"minimum huge with 32 GiB as MemTotal", LevelMinimum, "huge", 31 * gibibyte, model.StatusPass},
+		{"minimum huge below 32 GiB", LevelMinimum, "huge", 30 * gibibyte, model.StatusWarn},
 	}
 
 	for _, test := range tests {

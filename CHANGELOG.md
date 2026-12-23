@@ -30,6 +30,10 @@
   pass on it, and `config.peer_port` missed an inherited second peer listener.
 - `validator.api_bind` also reviews listeners that serve `ws2` or `wss2`, which
   `xrpld` treats as WebSocket protocols. They used to be ignored.
+- `host.memory` accepts a `MemTotal` up to 5% below the installed amount. The
+  kernel leaves reserved memory out of `MemTotal`, so a 64 GiB host used to
+  fail the 64 GiB requirement. The 32 GiB limit for `node_size` `huge` on the
+  minimum profile follows the same rule.
 - `TestUnreadableConfigCascades` is skipped instead of failing when the tests
   run as root, which can read a mode 0200 file.
 

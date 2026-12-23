@@ -19,6 +19,16 @@ const (
 	minimumMemory    = 16 * gibibyte
 )
 
+// reservedMemoryPercent is the share of installed memory that may be missing
+// from MemTotal. The kernel reports usable RAM, without what the firmware and
+// the kernel image reserve, so a 64 GiB host never shows the full 64 GiB.
+const reservedMemoryPercent = 5
+
+// memTotalFor returns the MemTotal accepted for an installed amount of memory.
+func memTotalFor(installed uint64) uint64 {
+	return installed / 100 * (100 - reservedMemoryPercent)
+}
+
 func osCheck(p probe.Probe) model.Check {
 	if p.OS() == "linux" {
 		return check("host.os", model.StatusPass, "Linux", p.OS(), "linux")
@@ -68,7 +78,8 @@ func memoryCheck(total uint64, err error, level string) model.Check {
 	if level == LevelMinimum {
 		required = minimumMemory
 	}
-	expected := fmt.Sprintf(">= %d GiB", required/gibibyte)
+	expected := fmt.Sprintf(">= %s MemTotal (%d GiB installed)",
+		formatGiB(memTotalFor(required)), required/gibibyte)
 
 	if err != nil {
 		return check("host.memory", model.StatusWarn,
@@ -76,7 +87,7 @@ func memoryCheck(total uint64, err error, level string) model.Check {
 	}
 
 	observed := formatGiB(total)
-	if total >= required {
+	if total >= memTotalFor(required) {
 		return check("host.memory", model.StatusPass,
 			fmt.Sprintf("%s total memory", observed), observed, expected)
 	}

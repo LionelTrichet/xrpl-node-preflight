@@ -46,7 +46,7 @@ The configuration is read before the storage target is resolved, because the tar
 
 ## Host Checks
 
-Architecture, CPU count and memory are compared against the thresholds of the selected profile. The CPU value is the number of logical CPUs available to the process and is always described that way. Memory is `MemTotal`; free and available memory are deliberately ignored, because the question is capacity, not current pressure.
+Architecture, CPU count and memory are compared against the thresholds of the selected profile. The CPU value is the number of logical CPUs available to the process and is always described that way. Memory is `MemTotal`, accepted up to 5% below the installed amount because the kernel leaves out reserved memory; free and available memory are deliberately ignored, because the question is capacity, not current pressure.
 
 ## Storage Resolution
 

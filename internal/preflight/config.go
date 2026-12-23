@@ -77,7 +77,7 @@ func nodeSizeCheck(config configState, level string, memoryTotal uint64, memoryE
 			return check("config.node_size", model.StatusWarn,
 				"node_size large is discouraged by current capacity guidance", normalized, "")
 		case "huge":
-			if memoryErr == nil && memoryTotal < minimumHugeMemory {
+			if memoryErr == nil && memoryTotal < memTotalFor(minimumHugeMemory) {
 				return check("config.node_size", model.StatusWarn,
 					fmt.Sprintf("node_size huge with %s of memory", formatGiB(memoryTotal)),
 					normalized, ">= 32 GiB for huge")

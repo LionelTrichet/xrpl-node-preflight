@@ -118,6 +118,8 @@ Checks always appear in this order, and the identifiers are part of the machine-
 
 The storage target is chosen in a fixed order: `--data-dir`, then the `[node_db]` path of a parsed configuration, then the root filesystem. A relative `--data-dir` is resolved against the working directory; a relative NodeDB path is resolved against the directory of the configuration file, as `xrpld` does. When the target does not exist yet, the nearest existing ancestor is measured, and nothing is created.
 
+**Memory thresholds name installed memory. `MemTotal` leaves out what the firmware and the kernel reserve, so a value up to 5% below the threshold still counts as that amount: 60.8 GiB for 64 GiB, 15.2 GiB for 16 GiB.**
+
 **CPU readiness uses logical CPUs available to the process as a practical approximation of the XRPL core-count recommendation. The tool does not determine physical-core topology or sustained processor frequency.**
 
 **A non-rotational storage PASS means only that the Linux kernel reports non-rotational media. The tool does not benchmark sustained IOPS, certify storage latency, or determine whether every cloud block-storage product is appropriate for xrpld.**
@@ -165,7 +167,7 @@ There are no colors, symbols, spinners or terminal-width tricks: the output is t
       "status": "pass",
       "summary": "64.0 GiB total memory",
       "observed": "64.0 GiB",
-      "expected": ">= 64 GiB"
+      "expected": ">= 60.8 GiB MemTotal (64 GiB installed)"
     }
   ],
   "summary": { "pass": 8, "warn": 2, "fail": 0, "skip": 0 }
