@@ -89,12 +89,14 @@ func (Linux) Storage(path string) (StorageInfo, error) {
 	return info, nil
 }
 
-// existingAncestor walks upwards until it finds a path that exists.
+// existingAncestor walks upwards until it finds a path that exists and returns
+// it with symlinks resolved. statfs follows symlinks on its own, but the mount
+// table lists real paths only, so both have to look at the same place.
 func existingAncestor(path string) (string, error) {
 	current := filepath.Clean(path)
 	for {
-		if _, err := os.Stat(current); err == nil {
-			return current, nil
+		if resolved, err := filepath.EvalSymlinks(current); err == nil {
+			return resolved, nil
 		}
 		parent := filepath.Dir(current)
 		if parent == current {

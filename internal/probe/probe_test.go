@@ -250,6 +250,31 @@ func TestExistingAncestor(t *testing.T) {
 	}
 }
 
+func TestExistingAncestorResolvesSymlinks(t *testing.T) {
+	directory, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatalf("EvalSymlinks() error = %v", err)
+	}
+	disk := filepath.Join(directory, "disk")
+	if err := os.Mkdir(disk, 0o700); err != nil {
+		t.Fatalf("Mkdir() error = %v", err)
+	}
+	link := filepath.Join(directory, "data")
+	if err := os.Symlink(disk, link); err != nil {
+		t.Fatalf("Symlink() error = %v", err)
+	}
+
+	for _, path := range []string{link, filepath.Join(link, "db", "nudb")} {
+		found, err := existingAncestor(path)
+		if err != nil {
+			t.Fatalf("existingAncestor(%s) error = %v", path, err)
+		}
+		if found != disk {
+			t.Errorf("existingAncestor(%s) = %s, want the link target %s", path, found, disk)
+		}
+	}
+}
+
 func TestLinuxProbeReadsTheHost(t *testing.T) {
 	linux := NewLinux()
 	if linux.OS() == "" || linux.Arch() == "" {

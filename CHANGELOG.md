@@ -34,6 +34,9 @@
   kernel leaves reserved memory out of `MemTotal`, so a 64 GiB host used to
   fail the 64 GiB requirement. The 32 GiB limit for `node_size` `huge` on the
   minimum profile follows the same rule.
+- `storage.media` resolves symlinks in the storage target before it looks up
+  the mount. With the data directory linked to another disk, the check used to
+  report the disk holding the link while the capacity came from the target.
 - `TestUnreadableConfigCascades` is skipped instead of failing when the tests
   run as root, which can read a mode 0200 file.
 

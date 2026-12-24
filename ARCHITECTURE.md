@@ -52,7 +52,7 @@ Architecture, CPU count and memory are compared against the thresholds of the se
 
 The target is `--data-dir`, else the configured NodeDB path, else `/`. A relative `--data-dir` resolves against the working directory, a relative NodeDB path against the configuration's directory. If the target does not exist yet, the nearest existing ancestor is measured; nothing is ever created.
 
-The filesystem is measured with `statfs`, and the verdict uses total capacity. The device comes from `/proc/self/mountinfo`: mount points are decoded (`\040`, `\011`, `\012`, `\134`), matched by path component so `/var/lib` never matches `/var/library`, and the longest match wins. The `major:minor` pair leads to `/sys/dev/block`, and the walk upwards from the resolved device finds `queue/rotational`. When it cannot be found, the media is unknown, which warns.
+The filesystem is measured with `statfs`, and the verdict uses total capacity. The device comes from `/proc/self/mountinfo`: symlinks in the target are resolved first, mount points are decoded (`\040`, `\011`, `\012`, `\134`), matched by path component so `/var/lib` never matches `/var/library`, and the longest match wins. The `major:minor` pair leads to `/sys/dev/block`, and the walk upwards from the resolved device finds `queue/rotational`. When it cannot be found, the media is unknown, which warns.
 
 ## Network Resolution
 
